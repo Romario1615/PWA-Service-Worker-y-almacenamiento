@@ -1,0 +1,82 @@
+<header class="cabecera">
+  <img src="logo.svg" alt="Logo Notas de Clase" class="logo" width="52" height="52">
+  <div class="cabecera-texto">
+    <h1>Notas de Clase</h1>
+    <p>PWA con Service Worker, LocalStorage e IndexedDB · {{ version }}</p>
+  </div>
+  <div class="cabecera-acciones">
+    <span class="estado-red" [class.offline]="!enLinea">
+      <span class="punto"></span>{{ enLinea ? 'En línea' : 'Sin conexión' }}
+    </span>
+    <button class="boton-tema" (click)="cambiarTema()">
+      {{ tema === 'claro' ? '🌙 Tema oscuro' : '☀️ Tema claro' }}
+    </button>
+  </div>
+</header>
+
+<main>
+  <section class="tarjeta">
+    <h2>Nueva nota</h2>
+    <form (ngSubmit)="guardarNota()">
+      <div class="fila">
+        <label>
+          Título
+          <input name="titulo" [(ngModel)]="nueva.titulo" placeholder="Ej. Service Worker" required>
+        </label>
+        <label>
+          Materia
+          <input name="materia" [(ngModel)]="nueva.materia" placeholder="Ej. Componentes Web">
+        </label>
+      </div>
+      <label>
+        Contenido
+        <textarea name="contenido" [(ngModel)]="nueva.contenido" rows="3"
+                  placeholder="Escribe aquí el contenido de la nota..." required></textarea>
+      </label>
+      <div class="acciones">
+        <button type="submit" class="boton-primario">Guardar nota</button>
+        <span class="mensaje" *ngIf="mensaje">{{ mensaje }}</span>
+      </div>
+    </form>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Notas guardadas ({{ notas.length }})</h2>
+    <p class="vacio" *ngIf="notas.length === 0">
+      Todavía no hay notas. Las notas se guardan en IndexedDB y persisten sin conexión.
+    </p>
+    <article class="nota" *ngFor="let nota of notas">
+      <div class="nota-cabecera">
+        <h3>{{ nota.titulo }}</h3>
+        <button class="boton-borrar" (click)="eliminarNota(nota.id)" title="Eliminar nota">✕</button>
+      </div>
+      <p class="nota-meta">
+        <span class="pill">{{ nota.materia || 'Sin materia' }}</span>
+        <span>{{ nota.fecha }}</span>
+        <span class="pill pill-id">id {{ nota.id }}</span>
+      </p>
+      <p>{{ nota.contenido }}</p>
+    </article>
+  </section>
+
+  <section class="tarjeta evidencias">
+    <h2>Estado técnico (evidencias)</h2>
+    <ul class="lista-estado">
+      <li><strong>Service Worker:</strong> {{ estadoSW }}</li>
+      <li><strong>LocalStorage:</strong> <code>{{ valorLocalStorage }}</code></li>
+      <li><strong>IndexedDB:</strong> base "NotasDB", almacén "notas", {{ notas.length }} registro(s)</li>
+      <li>
+        <strong>Cache Storage ({{ caches.length }} caché(s)):</strong>
+        <ul class="lista-caches">
+          <li *ngFor="let c of caches"><code>{{ c.nombre }}</code> — {{ c.entradas }} recurso(s) en caché</li>
+        </ul>
+      </li>
+    </ul>
+    <button class="boton-secundario" (click)="actualizarEvidencias()">Actualizar estado</button>
+  </section>
+</main>
+
+<footer>
+  Práctica de laboratorio · Programación e Integración de Componentes Web ·
+  Milie Alvarez, Odalis Jacome, Barbara Rodas, Romario Alban
+</footer>
